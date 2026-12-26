@@ -3,16 +3,21 @@ package main
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 func main() {
-	fmt.Println("Hello World!")
-
 	var freq = make(map[string]int)
 
-	var str = "The quick dog jumped over and over over the dog, who was quick."
-	for word := range strings.FieldsSeq(str) {
+	var str = "The quick dog jumped over and over over the dog, who was quick. i-quick-dev. Eow wow wow. No way. -i- - -hla- -dog"
+	for word := range strings.FieldsFuncSeq(str, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '\'' && r != '-'
+	}) {
 		word = strings.ToLower(word)
+		word = strings.Trim(word, "-'")
+		if word == "" {
+			continue
+		}
 		freq[word]++
 	}
 
