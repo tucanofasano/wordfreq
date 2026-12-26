@@ -4,14 +4,15 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+	"io"
+	"os"
 )
 
-func main() {
+func count(str string) map[string]int {
 	var freq = make(map[string]int)
 
-	var str = "The quick dog jumped over and over over the dog, who was quick. i-quick-dev. Eow wow wow. No way. -i- - -hla- -dog"
 	for word := range strings.FieldsFuncSeq(str, func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '\'' && r != '-'
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '\'' && r != '-' && r != '_'
 	}) {
 		word = strings.ToLower(word)
 		word = strings.Trim(word, "-'")
@@ -20,6 +21,25 @@ func main() {
 		}
 		freq[word]++
 	}
+
+	return freq
+}
+
+func read(in io.Reader) (string, error) {
+	data, err := io.ReadAll(in)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func main() {
+	str, err := read(os.Stdin)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+	freq := count(str)
 
 	for word, qt := range freq {
 		fmt.Println(word, ": ", qt)
