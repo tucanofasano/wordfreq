@@ -84,6 +84,6 @@ func main() {
 	entries := sorted(freq)
 
 	for _, e := range entries[:min(*n, len(entries))] {
-		fmt.Println(e.word, ": ", e.amount)
+		fmt.Println(e.word, ":", e.amount)
 	}
 }
